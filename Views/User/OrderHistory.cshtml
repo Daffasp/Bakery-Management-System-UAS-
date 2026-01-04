@@ -1,0 +1,212 @@
+@model List<ProjectMongoDB.Models.Order>
+@{
+    ViewData["Title"] = "Riwayat Pesanan";
+}
+
+<style>
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        color: #8B4513;
+        margin-bottom: 10px;
+    }
+
+    .orders-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .order-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s;
+    }
+
+    .order-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .order-number {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #8B4513;
+    }
+
+    .order-date {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .order-status {
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 0.85rem;
+    }
+
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-processing { background: #cce5ff; color: #004085; }
+    .status-completed { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+
+    .order-items {
+        margin-bottom: 15px;
+    }
+
+    .items-preview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .item-badge {
+        background: #FFF8E7;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.9rem;
+        color: #8B4513;
+    }
+
+    .order-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+    }
+
+    .order-total {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #D2691E;
+    }
+
+    .payment-info {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .payment-method {
+        background: #e9ecef;
+        padding: 5px 12px;
+        border-radius: 15px;
+        font-size: 0.85rem;
+    }
+
+    .btn-detail {
+        padding: 10px 20px;
+        background: linear-gradient(135deg, #D2691E 0%, #8B4513 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+
+    .btn-detail:hover {
+        color: white;
+        transform: scale(1.02);
+    }
+
+    .empty-state {
+        background: white;
+        border-radius: 15px;
+        padding: 60px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .empty-state h3 {
+        color: #666;
+        margin-bottom: 20px;
+    }
+
+    .btn-shop {
+        padding: 15px 30px;
+        background: linear-gradient(135deg, #D2691E 0%, #8B4513 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-shop:hover {
+        color: white;
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">📜 Riwayat Pesanan</h1>
+</div>
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="orders-container">
+        @foreach (var order in Model)
+        {
+            var statusClass = order.OrderStatus switch
+            {
+                "Pending" => "status-pending",
+                "Processing" => "status-processing",
+                "Completed" => "status-completed",
+                "Cancelled" => "status-cancelled",
+                _ => "status-pending"
+            };
+
+            <div class="order-card">
+                <div class="order-header">
+                    <div>
+                        <div class="order-number">@order.OrderNumber</div>
+                        <div class="order-date">@order.OrderDate.ToString("dd MMMM yyyy, HH:mm")</div>
+                    </div>
+                    <span class="order-status @statusClass">@order.OrderStatus</span>
+                </div>
+
+                <div class="order-items">
+                    <div class="items-preview">
+                        @foreach (var item in order.Items)
+                        {
+                            <span class="item-badge">@item.ProductName x@item.Quantity</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="order-footer">
+                    <div class="payment-info">
+                        <span class="payment-method">@order.PaymentMethod</span>
+                        <span class="order-total">Rp @order.TotalAmount.ToString("N0")</span>
+                    </div>
+                    <a asp-action="OrderDetail" asp-route-id="@order.Id" class="btn-detail">Lihat Detail →</a>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <h3>📭 Belum ada pesanan</h3>
+        <p>Yuk mulai belanja produk bakery lezat!</p>
+        <a asp-action="LihatProduk" class="btn-shop">🍞 Belanja Sekarang</a>
+    </div>
+}

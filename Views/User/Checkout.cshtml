@@ -1,0 +1,320 @@
+@{
+    ViewData["Title"] = "Checkout";
+    var user = ViewBag.User as ProjectMongoDB.Models.LoginUser;
+    var cart = ViewBag.Cart as List<ProjectMongoDB.Models.OrderItem>;
+    var total = ViewBag.Total;
+}
+
+<style>
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        color: #8B4513;
+        margin-bottom: 10px;
+    }
+
+    .alert {
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+    .checkout-container {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 30px;
+    }
+
+    .checkout-form {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-section {
+        margin-bottom: 25px;
+    }
+
+    .section-title {
+        font-size: 1.3rem;
+        color: #8B4513;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #FFD700;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #2C1810;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #D2691E;
+    }
+
+    .form-group textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .payment-options {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .payment-option {
+        flex: 1;
+        min-width: 120px;
+        padding: 15px;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .payment-option:hover {
+        border-color: #D2691E;
+    }
+
+    .payment-option.selected {
+        border-color: #D2691E;
+        background: #FFF8E7;
+    }
+
+    .payment-option input {
+        display: none;
+    }
+
+    .payment-icon {
+        font-size: 2rem;
+        margin-bottom: 5px;
+    }
+
+    .payment-name {
+        font-weight: bold;
+        color: #2C1810;
+    }
+
+    .order-summary {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        height: fit-content;
+        position: sticky;
+        top: 120px;
+    }
+
+    .summary-title {
+        font-size: 1.3rem;
+        color: #8B4513;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #FFD700;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .item-name {
+        color: #2C1810;
+    }
+
+    .item-qty {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .item-price {
+        font-weight: bold;
+        color: #D2691E;
+    }
+
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        padding: 20px 0;
+        margin-top: 10px;
+        border-top: 2px solid #8B4513;
+    }
+
+    .total-label {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #2C1810;
+    }
+
+    .total-amount {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #D2691E;
+    }
+
+    .btn-place-order {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: all 0.3s;
+    }
+
+    .btn-place-order:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+    }
+
+    .btn-back {
+        display: block;
+        text-align: center;
+        margin-top: 15px;
+        color: #666;
+        text-decoration: none;
+    }
+
+    .btn-back:hover {
+        color: #D2691E;
+    }
+
+    @@media (max-width: 900px) {
+        .checkout-container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">📝 Checkout</h1>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-error">❌ @TempData["Error"]</div>
+}
+
+<form asp-action="PlaceOrder" method="post">
+    <div class="checkout-container">
+        <div class="checkout-form">
+            <div class="form-section">
+                <h3 class="section-title">📍 Informasi Pengiriman</h3>
+                <div class="form-group">
+                    <label>Nama Lengkap *</label>
+                    <input type="text" name="customerName" value="@user?.FullName" required placeholder="Masukkan nama lengkap" />
+                </div>
+                <div class="form-group">
+                    <label>Nomor HP *</label>
+                    <input type="tel" name="customerPhone" value="@user?.Phone" required placeholder="Contoh: 08123456789" />
+                </div>
+                <div class="form-group">
+                    <label>Alamat Lengkap *</label>
+                    <textarea name="customerAddress" required placeholder="Masukkan alamat lengkap untuk pengiriman">@user?.Address</textarea>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="section-title">💳 Metode Pembayaran</h3>
+                <div class="payment-options">
+                    <label class="payment-option selected" onclick="selectPayment(this)">
+                        <input type="radio" name="paymentMethod" value="COD" checked />
+                        <div class="payment-icon">💵</div>
+                        <div class="payment-name">COD</div>
+                        <small>Bayar di Tempat</small>
+                    </label>
+                    <label class="payment-option" onclick="selectPayment(this)">
+                        <input type="radio" name="paymentMethod" value="QRIS" />
+                        <div class="payment-icon">📱</div>
+                        <div class="payment-name">QRIS</div>
+                        <small>Coming Soon</small>
+                    </label>
+                    <label class="payment-option" onclick="selectPayment(this)">
+                        <input type="radio" name="paymentMethod" value="DANA" />
+                        <div class="payment-icon">💙</div>
+                        <div class="payment-name">DANA</div>
+                        <small>Coming Soon</small>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="section-title">📝 Catatan (Opsional)</h3>
+                <div class="form-group">
+                    <textarea name="notes" placeholder="Catatan untuk pesanan (contoh: jangan pakai kacang, tolong extra coklat, dll)"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="order-summary">
+            <h3 class="summary-title">🛒 Ringkasan Pesanan</h3>
+            
+            @if (cart != null)
+            {
+                @foreach (var item in cart)
+                {
+                    <div class="summary-item">
+                        <div>
+                            <div class="item-name">@item.ProductName</div>
+                            <div class="item-qty">@item.Quantity x Rp @item.Price.ToString("N0")</div>
+                        </div>
+                        <div class="item-price">Rp @item.Subtotal.ToString("N0")</div>
+                    </div>
+                }
+            }
+
+            <div class="summary-total">
+                <span class="total-label">Total Pembayaran</span>
+                <span class="total-amount">Rp @total.ToString("N0")</span>
+            </div>
+
+            <button type="submit" class="btn-place-order">
+                ✅ Buat Pesanan
+            </button>
+            <a asp-action="Cart" class="btn-back">← Kembali ke Keranjang</a>
+        </div>
+    </div>
+</form>
+
+<script>
+    function selectPayment(element) {
+        document.querySelectorAll('.payment-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+        element.classList.add('selected');
+    }
+</script>

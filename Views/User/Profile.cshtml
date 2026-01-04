@@ -1,0 +1,270 @@
+@model ProjectMongoDB.Models.LoginUser
+@{
+    ViewData["Title"] = "Profile";
+}
+
+<style>
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        color: #8B4513;
+    }
+
+    .alert {
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+    .profile-container {
+        max-width: 600px;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #FFD700;
+    }
+
+    .profile-avatar {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #D2691E 0%, #8B4513 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: white;
+        margin: 0 auto 15px;
+        overflow: hidden;
+        border: 4px solid #FFD700;
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-username {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #2C1810;
+    }
+
+    .profile-role {
+        display: inline-block;
+        background: #FFF8E7;
+        color: #8B4513;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #2C1810;
+    }
+
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #D2691E;
+    }
+
+    .form-group input:disabled {
+        background: #f8f9fa;
+        cursor: not-allowed;
+    }
+
+    .form-group textarea {
+        min-height: 80px;
+        resize: vertical;
+    }
+
+    .file-upload-wrapper {
+        position: relative;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .file-upload-label {
+        display: inline-block;
+        padding: 10px 20px;
+        background: #FFF8E7;
+        border: 2px dashed #D2691E;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+        color: #8B4513;
+        font-weight: 600;
+    }
+
+    .file-upload-label:hover {
+        background: #D2691E;
+        color: white;
+    }
+
+    .file-upload-wrapper input[type="file"] {
+        display: none;
+    }
+
+    .preview-container {
+        margin-top: 15px;
+    }
+
+    .preview-container img {
+        max-width: 150px;
+        max-height: 150px;
+        border-radius: 50%;
+        border: 3px solid #FFD700;
+    }
+
+    .btn-save {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #D2691E 0%, #8B4513 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-save:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 15px rgba(139, 69, 19, 0.4);
+    }
+
+    .member-since {
+        text-align: center;
+        margin-top: 20px;
+        color: #666;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">👤 Profile Saya</h1>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">✅ @TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-error">❌ @TempData["Error"]</div>
+}
+
+<div class="profile-container">
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                @if (!string.IsNullOrEmpty(Model?.ProfilePicture))
+                {
+                    <img src="@Model.ProfilePicture" alt="Profile" />
+                }
+                else
+                {
+                    <span>👤</span>
+                }
+            </div>
+            <div class="profile-username">@Model?.Username</div>
+            <span class="profile-role">Customer</span>
+        </div>
+
+        <form asp-action="UpdateProfile" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" value="@Model?.Username" disabled />
+            </div>
+
+            <div class="form-group">
+                <label>Foto Profile</label>
+                <div class="file-upload-wrapper">
+                    <label class="file-upload-label" for="profilePicture">
+                        📷 Pilih Foto
+                    </label>
+                    <input type="file" id="profilePicture" name="profilePicture" accept="image/*" onchange="previewImage(this)" />
+                    <div class="preview-container">
+                        <img id="imagePreview" style="display: none;" alt="Preview" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Nama Lengkap</label>
+                <input type="text" name="fullName" value="@Model?.FullName" placeholder="Masukkan nama lengkap" />
+            </div>
+
+            <div class="form-group">
+                <label>Nomor HP</label>
+                <input type="tel" name="phone" value="@Model?.Phone" placeholder="Contoh: 08123456789" />
+            </div>
+
+            <div class="form-group">
+                <label>Alamat</label>
+                <textarea name="address" placeholder="Masukkan alamat lengkap">@Model?.Address</textarea>
+            </div>
+
+            <button type="submit" class="btn-save">💾 Simpan Perubahan</button>
+        </form>
+
+        @if (Model?.CreatedAt != default(DateTime))
+        {
+            <div class="member-since">
+                Member sejak @Model?.CreatedAt.ToString("dd MMMM yyyy")
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+function previewImage(input) {
+    var preview = document.getElementById('imagePreview');
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'inline-block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>

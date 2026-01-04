@@ -1,0 +1,307 @@
+@model List<ProjectMongoDB.Models.OrderItem>
+@{
+    ViewData["Title"] = "Keranjang Belanja";
+    var total = Model?.Sum(c => c.Subtotal) ?? 0;
+}
+
+<style>
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        color: #8B4513;
+        margin-bottom: 10px;
+    }
+
+    .alert {
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+    .cart-container {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .cart-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .cart-table th {
+        background: #8B4513;
+        color: white;
+        padding: 15px;
+        text-align: left;
+    }
+
+    .cart-table td {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        vertical-align: middle;
+    }
+
+    .cart-table tr:hover {
+        background: #FFF8E7;
+    }
+
+    .product-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .product-emoji {
+        font-size: 2rem;
+        background: #FFE5B4;
+        width: 60px;
+        height: 60px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .product-emoji img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .product-name {
+        font-weight: bold;
+        color: #2C1810;
+    }
+
+    .quantity-control {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .quantity-input {
+        width: 60px;
+        padding: 8px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        text-align: center;
+        font-size: 1rem;
+    }
+
+    .btn-update {
+        padding: 8px 15px;
+        background: #D2691E;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .btn-update:hover {
+        background: #8B4513;
+    }
+
+    .btn-remove {
+        padding: 8px 15px;
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .btn-remove:hover {
+        background: #c82333;
+    }
+
+    .price {
+        font-weight: bold;
+        color: #D2691E;
+    }
+
+    .cart-footer {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 2px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .total-section {
+        font-size: 1.5rem;
+    }
+
+    .total-label {
+        color: #666;
+    }
+
+    .total-amount {
+        font-weight: bold;
+        color: #D2691E;
+        font-size: 2rem;
+    }
+
+    .cart-actions {
+        display: flex;
+        gap: 15px;
+    }
+
+    .btn-continue {
+        padding: 15px 30px;
+        background: #6c757d;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-continue:hover {
+        background: #5a6268;
+        color: white;
+    }
+
+    .btn-checkout {
+        padding: 15px 30px;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-checkout:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        color: white;
+    }
+
+    .empty-cart {
+        text-align: center;
+        padding: 60px;
+    }
+
+    .empty-cart h3 {
+        color: #666;
+        margin-bottom: 20px;
+    }
+
+    .btn-shop {
+        padding: 15px 30px;
+        background: linear-gradient(135deg, #D2691E 0%, #8B4513 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-shop:hover {
+        color: white;
+        transform: scale(1.02);
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">🛒 Keranjang Belanja</h1>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">✅ @TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-error">❌ @TempData["Error"]</div>
+}
+
+<div class="cart-container">
+    @if (Model != null && Model.Count > 0)
+    {
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Produk</th>
+                    <th>Harga</th>
+                    <th>Jumlah</th>
+                    <th>Subtotal</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="product-info">
+                                <div class="product-emoji">
+                                    @if (!string.IsNullOrEmpty(item.GambarUrl))
+                                    {
+                                        <img src="@item.GambarUrl" alt="@item.ProductName" />
+                                    }
+                                    else
+                                    {
+                                        <span>🍞</span>
+                                    }
+                                </div>
+                                <span class="product-name">@item.ProductName</span>
+                            </div>
+                        </td>
+                        <td class="price">Rp @item.Price.ToString("N0")</td>
+                        <td>
+                            <form asp-action="UpdateCart" method="post" class="quantity-control">
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <input type="number" name="quantity" value="@item.Quantity" min="1" class="quantity-input" />
+                                <button type="submit" class="btn-update">Update</button>
+                            </form>
+                        </td>
+                        <td class="price">Rp @item.Subtotal.ToString("N0")</td>
+                        <td>
+                            <form asp-action="RemoveFromCart" method="post">
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <button type="submit" class="btn-remove">🗑️ Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="cart-footer">
+            <div class="total-section">
+                <span class="total-label">Total: </span>
+                <span class="total-amount">Rp @total.ToString("N0")</span>
+            </div>
+            <div class="cart-actions">
+                <a asp-action="LihatProduk" class="btn-continue">← Lanjut Belanja</a>
+                <a asp-action="ClearCart" class="btn-remove">🗑️ Kosongkan</a>
+                <a asp-action="Checkout" class="btn-checkout">Checkout →</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="empty-cart">
+            <h3>🛒 Keranjang belanja kosong</h3>
+            <p>Yuk mulai belanja produk bakery lezat!</p>
+            <a asp-action="LihatProduk" class="btn-shop">🍞 Lihat Produk</a>
+        </div>
+    }
+</div>

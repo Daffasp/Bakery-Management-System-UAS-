@@ -1,0 +1,250 @@
+@model ProjectMongoDB.Models.Order
+@{
+    ViewData["Title"] = "Pesanan Berhasil";
+}
+
+<style>
+    .success-container {
+        max-width: 600px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .success-icon {
+        font-size: 5rem;
+        margin-bottom: 20px;
+        animation: bounce 1s ease infinite;
+    }
+
+    @@keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .success-title {
+        font-size: 2rem;
+        color: #28a745;
+        margin-bottom: 10px;
+    }
+
+    .success-message {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 30px;
+    }
+
+    .order-card {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        text-align: left;
+        margin-bottom: 30px;
+    }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #FFD700;
+    }
+
+    .order-number {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #8B4513;
+    }
+
+    .order-status {
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .order-info {
+        margin-bottom: 20px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .info-label {
+        color: #666;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #2C1810;
+    }
+
+    .order-items {
+        margin-bottom: 20px;
+    }
+
+    .item-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .item-name {
+        color: #2C1810;
+    }
+
+    .item-qty {
+        color: #666;
+    }
+
+    .item-price {
+        font-weight: bold;
+        color: #D2691E;
+    }
+
+    .order-total {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-top: 2px solid #8B4513;
+        margin-top: 10px;
+    }
+
+    .total-label {
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    .total-amount {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #D2691E;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 15px 30px;
+        border-radius: 10px;
+        font-size: 1rem;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #D2691E 0%, #8B4513 100%);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        color: white;
+        transform: scale(1.02);
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+        color: white;
+    }
+
+    .cod-notice {
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .cod-notice strong {
+        color: #155724;
+    }
+</style>
+
+<div class="success-container">
+    <div class="success-icon">🎉</div>
+    <h1 class="success-title">Pesanan Berhasil Dibuat!</h1>
+    <p class="success-message">Terima kasih telah berbelanja di Toko Bakery Kami</p>
+
+    @if (Model != null)
+    {
+        <div class="order-card">
+            <div class="order-header">
+                <span class="order-number">@Model.OrderNumber</span>
+                <span class="order-status status-pending">@Model.OrderStatus</span>
+            </div>
+
+            <div class="order-info">
+                <div class="info-row">
+                    <span class="info-label">Nama</span>
+                    <span class="info-value">@Model.CustomerName</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Telepon</span>
+                    <span class="info-value">@Model.CustomerPhone</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Alamat</span>
+                    <span class="info-value">@Model.CustomerAddress</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Pembayaran</span>
+                    <span class="info-value">@Model.PaymentMethod (@Model.PaymentStatus)</span>
+                </div>
+            </div>
+
+            <div class="order-items">
+                <h4 style="color: #8B4513; margin-bottom: 10px;">Item Pesanan:</h4>
+                @foreach (var item in Model.Items)
+                {
+                    <div class="item-row">
+                        <div>
+                            <span class="item-name">@item.ProductName</span>
+                            <span class="item-qty">x@item.Quantity</span>
+                        </div>
+                        <span class="item-price">Rp @item.Subtotal.ToString("N0")</span>
+                    </div>
+                }
+            </div>
+
+            <div class="order-total">
+                <span class="total-label">Total</span>
+                <span class="total-amount">Rp @Model.TotalAmount.ToString("N0")</span>
+            </div>
+
+            @if (Model.PaymentMethod == "COD")
+            {
+                <div class="cod-notice">
+                    <strong>💵 Pembayaran COD</strong><br />
+                    Siapkan uang pas sebesar <strong>Rp @Model.TotalAmount.ToString("N0")</strong> saat pesanan tiba.
+                </div>
+            }
+        </div>
+    }
+
+    <div class="action-buttons">
+        <a asp-action="OrderHistory" class="btn btn-secondary">📜 Lihat Riwayat</a>
+        <a asp-action="LihatProduk" class="btn btn-primary">🍞 Belanja Lagi</a>
+    </div>
+</div>

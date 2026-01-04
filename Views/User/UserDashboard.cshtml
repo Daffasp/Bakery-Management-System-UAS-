@@ -1,0 +1,223 @@
+@model List<ProjectMongoDB.Models.Produk>
+@{
+    ViewData["Title"] = "User Dashboard";
+    var username = ViewBag.Username ?? "User";
+    var fullName = ViewBag.FullName ?? username;
+}
+
+<style>
+    .welcome-section {
+        background: linear-gradient(135deg, #D2691E 0%, #8B4513 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .welcome-section h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+    }
+
+    .welcome-section p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .action-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .action-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+
+    .action-title {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #2C1810;
+        margin-bottom: 5px;
+    }
+
+    .action-desc {
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .section-title {
+        font-size: 1.8rem;
+        color: #8B4513;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 3px solid #FFD700;
+        display: inline-block;
+    }
+
+    .produk-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .produk-card {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .produk-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .produk-image {
+        height: 150px;
+        background: linear-gradient(135deg, #FFE5B4 0%, #FFD700 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3.5rem;
+    }
+
+    .produk-content {
+        padding: 15px;
+    }
+
+    .produk-name {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #2C1810;
+        margin-bottom: 5px;
+    }
+
+    .produk-harga {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #D2691E;
+    }
+
+    .btn-lihat-semua {
+        display: inline-block;
+        padding: 12px 30px;
+        background: linear-gradient(135deg, #D2691E 0%, #8B4513 100%);
+        color: white;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: bold;
+        margin-top: 20px;
+        transition: all 0.3s;
+    }
+
+    .btn-lihat-semua:hover {
+        color: white;
+        transform: scale(1.02);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+        background: white;
+        border-radius: 15px;
+    }
+</style>
+
+<!-- Welcome Section -->
+<div class="welcome-section">
+    <h1>👋 Selamat Datang, @fullName!</h1>
+    <p>Selamat datang di Toko Bakery Kami. Temukan berbagai roti dan kue lezat untuk hari ini!</p>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+    <a asp-action="LihatProduk" class="action-card">
+        <div class="action-icon">🍞</div>
+        <div class="action-title">Lihat Produk</div>
+        <div class="action-desc">Jelajahi katalog produk</div>
+    </a>
+    <a asp-action="Cart" class="action-card">
+        <div class="action-icon">🛒</div>
+        <div class="action-title">Keranjang</div>
+        <div class="action-desc">Lihat keranjang belanja</div>
+    </a>
+    <a asp-action="OrderHistory" class="action-card">
+        <div class="action-icon">📜</div>
+        <div class="action-title">Riwayat Pesanan</div>
+        <div class="action-desc">Cek status pesanan</div>
+    </a>
+    <a asp-action="Profile" class="action-card">
+        <div class="action-icon">👤</div>
+        <div class="action-title">Profile</div>
+        <div class="action-desc">Kelola akun Anda</div>
+    </a>
+</div>
+
+<!-- Produk Terbaru -->
+<div>
+    <h2 class="section-title">🆕 Produk Terbaru</h2>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="produk-grid">
+            @foreach (var produk in Model.Take(4))
+            {
+                <div class="produk-card">
+                    <div class="produk-image">
+                        @{
+                            var emoji = produk.Kategori?.ToLower() switch
+                            {
+                                "roti" => "🍞",
+                                "roti manis" => "🥐",
+                                "roti gurih" => "🥖",
+                                "kue" => "🍰",
+                                "pastry" => "🥐",
+                                "donat" => "🍩",
+                                "cookies" => "🍪",
+                                _ => "🥖"
+                            };
+                        }
+                        @emoji
+                    </div>
+                    <div class="produk-content">
+                        <div class="produk-name">@produk.NamaProduk</div>
+                        <div class="produk-harga">Rp @produk.Harga.ToString("N0")</div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div style="text-align: center;">
+            <a asp-action="LihatProduk" class="btn-lihat-semua">Lihat Semua Produk →</a>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <h3>😢 Belum ada produk tersedia</h3>
+            <p>Silakan tunggu, produk akan segera ditambahkan.</p>
+        </div>
+    }
+</div>

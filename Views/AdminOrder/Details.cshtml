@@ -1,0 +1,383 @@
+@model ProjectMongoDB.Models.Order
+@{
+    ViewData["Title"] = "Detail Pesanan";
+    var statusClass = Model.OrderStatus switch
+    {
+        "Pending" => "status-pending",
+        "Processing" => "status-processing",
+        "Completed" => "status-completed",
+        "Cancelled" => "status-cancelled",
+        _ => "status-pending"
+    };
+}
+
+<style>
+    .page-header {
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        color: #8B4513;
+    }
+
+    .btn-back {
+        padding: 10px 20px;
+        background: #6c757d;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+
+    .btn-back:hover {
+        background: #5a6268;
+        color: white;
+    }
+
+    .alert {
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .alert-success { background: #d4edda; color: #155724; }
+    .alert-error { background: #f8d7da; color: #721c24; }
+
+    .detail-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+
+    .detail-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title {
+        font-size: 1.2rem;
+        color: #8B4513;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #FFD700;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .info-label { color: #666; }
+    .info-value { font-weight: 600; color: #2C1810; }
+
+    .order-status {
+        display: inline-block;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-processing { background: #cce5ff; color: #004085; }
+    .status-completed { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+
+    .items-card {
+        grid-column: 1 / -1;
+    }
+
+    .item-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .item-table th {
+        background: #8B4513;
+        color: white;
+        padding: 12px;
+        text-align: left;
+    }
+
+    .item-table td {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .item-price { color: #D2691E; font-weight: bold; }
+
+    .total-row {
+        background: #FFF8E7;
+    }
+
+    .total-row td {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #D2691E;
+    }
+
+    .notes-section {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 15px;
+    }
+
+    .action-card {
+        grid-column: 1 / -1;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-process {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-process:hover {
+        background: #0069d9;
+    }
+
+    .btn-complete {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-complete:hover {
+        background: #218838;
+    }
+
+    .btn-cancel {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-cancel:hover {
+        background: #c82333;
+    }
+
+    .status-form {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 15px;
+        align-items: end;
+    }
+
+    .form-group {
+        flex: 1;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #2C1810;
+    }
+
+    .form-group select {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+    }
+
+    .btn-update {
+        padding: 10px 25px;
+        background: #D2691E;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .btn-update:hover {
+        background: #8B4513;
+    }
+
+    @@media (max-width: 768px) {
+        .detail-container {
+            grid-template-columns: 1fr;
+        }
+        .items-card, .action-card {
+            grid-column: 1;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">📋 Detail Pesanan</h1>
+    <a asp-action="Index" class="btn-back">← Kembali</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">✅ @TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-error">❌ @TempData["Error"]</div>
+}
+
+<div class="detail-container">
+    <div class="detail-card">
+        <h3 class="card-title">📦 Info Pesanan</h3>
+        <div class="info-row">
+            <span class="info-label">Nomor Order</span>
+            <span class="info-value">@Model.OrderNumber</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Tanggal</span>
+            <span class="info-value">@Model.OrderDate.ToString("dd MMMM yyyy, HH:mm")</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Status Pesanan</span>
+            <span class="order-status @statusClass">@Model.OrderStatus</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Pembayaran</span>
+            <span class="info-value">@Model.PaymentMethod</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Status Bayar</span>
+            <span class="info-value">@Model.PaymentStatus</span>
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <h3 class="card-title">📍 Info Customer</h3>
+        <div class="info-row">
+            <span class="info-label">Username</span>
+            <span class="info-value">@Model.CustomerUsername</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Nama</span>
+            <span class="info-value">@Model.CustomerName</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Telepon</span>
+            <span class="info-value">@Model.CustomerPhone</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Alamat</span>
+            <span class="info-value">@Model.CustomerAddress</span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div class="notes-section">
+                <strong>📝 Catatan:</strong><br />
+                @Model.Notes
+            </div>
+        }
+    </div>
+
+    <div class="detail-card items-card">
+        <h3 class="card-title">🛒 Item Pesanan</h3>
+        <table class="item-table">
+            <thead>
+                <tr>
+                    <th>Produk</th>
+                    <th>Harga</th>
+                    <th>Jumlah</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td><strong>@item.ProductName</strong></td>
+                        <td>Rp @item.Price.ToString("N0")</td>
+                        <td>@item.Quantity</td>
+                        <td class="item-price">Rp @item.Subtotal.ToString("N0")</td>
+                    </tr>
+                }
+                <tr class="total-row">
+                    <td colspan="3" style="text-align: right;"><strong>Total:</strong></td>
+                    <td>Rp @Model.TotalAmount.ToString("N0")</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="detail-card action-card">
+        <h3 class="card-title">⚡ Quick Actions</h3>
+        <div class="action-buttons">
+            @if (Model.OrderStatus == "Pending")
+            {
+                <form asp-action="ProcessOrder" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn-action btn-process">🔄 Proses Pesanan</button>
+                </form>
+            }
+
+            @if (Model.OrderStatus == "Processing")
+            {
+                <form asp-action="CompleteOrder" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn-action btn-complete">✅ Selesaikan Pesanan</button>
+                </form>
+            }
+
+            @if (Model.OrderStatus != "Completed" && Model.OrderStatus != "Cancelled")
+            {
+                <form asp-action="CancelOrder" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Yakin batalkan pesanan ini? Stok akan dikembalikan.');">
+                    <button type="submit" class="btn-action btn-cancel">❌ Batalkan Pesanan</button>
+                </form>
+            }
+        </div>
+
+        <div class="status-form">
+            <h4 style="margin-bottom: 15px;">📝 Update Status Manual</h4>
+            <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Status Pesanan</label>
+                        <select name="orderStatus">
+                            @if (Model.OrderStatus == "Pending") { <option value="Pending" selected>Pending</option> } else { <option value="Pending">Pending</option> }
+                            @if (Model.OrderStatus == "Processing") { <option value="Processing" selected>Processing</option> } else { <option value="Processing">Processing</option> }
+                            @if (Model.OrderStatus == "Completed") { <option value="Completed" selected>Completed</option> } else { <option value="Completed">Completed</option> }
+                            @if (Model.OrderStatus == "Cancelled") { <option value="Cancelled" selected>Cancelled</option> } else { <option value="Cancelled">Cancelled</option> }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status Pembayaran</label>
+                        <select name="paymentStatus">
+                            @if (Model.PaymentStatus == "Pending") { <option value="Pending" selected>Pending</option> } else { <option value="Pending">Pending</option> }
+                            @if (Model.PaymentStatus == "Bayar di Tempat") { <option value="Bayar di Tempat" selected>Bayar di Tempat (COD)</option> } else { <option value="Bayar di Tempat">Bayar di Tempat (COD)</option> }
+                            @if (Model.PaymentStatus == "Paid") { <option value="Paid" selected>Paid</option> } else { <option value="Paid">Paid</option> }
+                            @if (Model.PaymentStatus == "Cancelled") { <option value="Cancelled" selected>Cancelled</option> } else { <option value="Cancelled">Cancelled</option> }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-update">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

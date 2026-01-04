@@ -1,0 +1,236 @@
+@model ProjectMongoDB.Models.Order
+@{
+    ViewData["Title"] = "Detail Pesanan";
+    var statusClass = Model.OrderStatus switch
+    {
+        "Pending" => "status-pending",
+        "Processing" => "status-processing",
+        "Completed" => "status-completed",
+        "Cancelled" => "status-cancelled",
+        _ => "status-pending"
+    };
+}
+
+<style>
+    .page-header {
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        color: #8B4513;
+    }
+
+    .btn-back {
+        padding: 10px 20px;
+        background: #6c757d;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+
+    .btn-back:hover {
+        background: #5a6268;
+        color: white;
+    }
+
+    .order-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+
+    .order-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title {
+        font-size: 1.2rem;
+        color: #8B4513;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #FFD700;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .info-label {
+        color: #666;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #2C1810;
+    }
+
+    .order-status {
+        display: inline-block;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-processing { background: #cce5ff; color: #004085; }
+    .status-completed { background: #d4edda; color: #155724; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+
+    .items-card {
+        grid-column: 1 / -1;
+    }
+
+    .item-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .item-table th {
+        background: #8B4513;
+        color: white;
+        padding: 12px;
+        text-align: left;
+    }
+
+    .item-table td {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .item-name {
+        font-weight: 600;
+        color: #2C1810;
+    }
+
+    .item-price {
+        color: #D2691E;
+        font-weight: bold;
+    }
+
+    .total-row {
+        background: #FFF8E7;
+    }
+
+    .total-row td {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #D2691E;
+    }
+
+    .notes-section {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 15px;
+    }
+
+    .notes-label {
+        font-weight: 600;
+        color: #666;
+        margin-bottom: 5px;
+    }
+
+    @@media (max-width: 768px) {
+        .order-container {
+            grid-template-columns: 1fr;
+        }
+        .items-card {
+            grid-column: 1;
+        }
+    }
+</style>
+
+<div class="page-header">
+    <h1 class="page-title">📋 Detail Pesanan</h1>
+    <a asp-action="OrderHistory" class="btn-back">← Kembali</a>
+</div>
+
+<div class="order-container">
+    <div class="order-card">
+        <h3 class="card-title">📦 Info Pesanan</h3>
+        <div class="info-row">
+            <span class="info-label">Nomor Order</span>
+            <span class="info-value">@Model.OrderNumber</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Tanggal</span>
+            <span class="info-value">@Model.OrderDate.ToString("dd MMMM yyyy, HH:mm")</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Status Pesanan</span>
+            <span class="order-status @statusClass">@Model.OrderStatus</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Pembayaran</span>
+            <span class="info-value">@Model.PaymentMethod</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Status Bayar</span>
+            <span class="info-value">@Model.PaymentStatus</span>
+        </div>
+    </div>
+
+    <div class="order-card">
+        <h3 class="card-title">📍 Info Pengiriman</h3>
+        <div class="info-row">
+            <span class="info-label">Nama</span>
+            <span class="info-value">@Model.CustomerName</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Telepon</span>
+            <span class="info-value">@Model.CustomerPhone</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Alamat</span>
+            <span class="info-value">@Model.CustomerAddress</span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div class="notes-section">
+                <div class="notes-label">📝 Catatan:</div>
+                <div>@Model.Notes</div>
+            </div>
+        }
+    </div>
+
+    <div class="order-card items-card">
+        <h3 class="card-title">🛒 Item Pesanan</h3>
+        <table class="item-table">
+            <thead>
+                <tr>
+                    <th>Produk</th>
+                    <th>Harga</th>
+                    <th>Jumlah</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="item-name">@item.ProductName</td>
+                        <td>Rp @item.Price.ToString("N0")</td>
+                        <td>@item.Quantity</td>
+                        <td class="item-price">Rp @item.Subtotal.ToString("N0")</td>
+                    </tr>
+                }
+                <tr class="total-row">
+                    <td colspan="3" style="text-align: right;">Total:</td>
+                    <td>Rp @Model.TotalAmount.ToString("N0")</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
